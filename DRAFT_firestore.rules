@@ -1,0 +1,223 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isVerifiedUser() && request.auth.uid == userId;
+    }
+
+    function isAdmin() {
+      return isVerifiedUser() && (
+        request.auth.token.email == 'solkanolk54@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isValidHabitsMap(m) {
+      return m is map
+        && m.keys().hasAll([
+          'sleep_7h',
+          'heavy_resistance',
+          'healthy_fats_zinc',
+          'anti_estrogen',
+          'avoid_sugar_plastic'
+        ])
+        && m.keys().hasOnly([
+          'sleep_7h',
+          'heavy_resistance',
+          'healthy_fats_zinc',
+          'anti_estrogen',
+          'avoid_sugar_plastic'
+        ])
+        && m.sleep_7h is bool
+        && m.heavy_resistance is bool
+        && m.healthy_fats_zinc is bool
+        && m.anti_estrogen is bool
+        && m.avoid_sugar_plastic is bool;
+    }
+
+    function isValidSupplementsMap(m) {
+      return m is map
+        && m.keys().hasAll([
+          'vit_d3_k2',
+          'zinc_picolinate',
+          'magnesium_glycinate',
+          'ashwagandha_ksm66'
+        ])
+        && m.keys().hasOnly([
+          'vit_d3_k2',
+          'zinc_picolinate',
+          'magnesium_glycinate',
+          'ashwagandha_ksm66'
+        ])
+        && m.vit_d3_k2 is bool
+        && m.zinc_picolinate is bool
+        && m.magnesium_glycinate is bool
+        && m.ashwagandha_ksm66 is bool;
+    }
+
+    function isValidHormoneDailyLog(data) {
+      return data.keys().hasAll([
+          'user_id',
+          'log_date',
+          'daily_score',
+          'habits_state',
+          'supplements_state',
+          'created_at',
+          'updated_at'
+        ])
+        && data.keys().hasOnly([
+          'user_id',
+          'log_date',
+          'daily_score',
+          'habits_state',
+          'supplements_state',
+          'created_at',
+          'updated_at'
+        ])
+        && data.user_id is string
+        && data.user_id.size() >= 1
+        && data.user_id.size() <= 128
+        && data.user_id.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.user_id == request.auth.uid
+        && data.log_date is string
+        && data.log_date.size() == 10
+        && data.log_date.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+        && data.daily_score is int
+        && data.daily_score >= 0
+        && data.daily_score <= 100
+        && isValidHabitsMap(data.habits_state)
+        && isValidSupplementsMap(data.supplements_state)
+        && data.created_at is timestamp
+        && data.updated_at is timestamp;
+    }
+
+    function isValidQuickMealOrder(data) {
+      return data.keys().hasAll([
+          'user_id',
+          'customer_name',
+          'phone_number',
+          'meal_code',
+          'meal_name',
+          'include_t_shot',
+          'packaging',
+          'total_price_dzd',
+          'status',
+          'created_at'
+        ])
+        && data.keys().hasOnly([
+          'user_id',
+          'customer_name',
+          'phone_number',
+          'meal_code',
+          'meal_name',
+          'include_t_shot',
+          'packaging',
+          'total_price_dzd',
+          'status',
+          'created_at'
+        ])
+        && data.user_id is string
+        && data.user_id.size() >= 1
+        && data.user_id.size() <= 128
+        && data.user_id.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.user_id == request.auth.uid
+        && data.customer_name is string
+        && data.customer_name.size() >= 2
+        && data.customer_name.size() <= 80
+        && data.phone_number is string
+        && data.phone_number.size() >= 9
+        && data.phone_number.size() <= 20
+        && data.phone_number.matches('^[0-9+\\-\\s]{9,20}$')
+        && data.meal_code is string
+        && data.meal_code in ['HB_ALPHA_CHICKEN_650', 'HB_ALPHA_BEEF_850']
+        && data.meal_name is string
+        && data.meal_name.size() >= 3
+        && data.meal_name.size() <= 100
+        && data.include_t_shot is bool
+        && data.packaging == 'ECO_NO_PLASTIC'
+        && data.total_price_dzd is int
+        && data.total_price_dzd >= 650
+        && data.total_price_dzd <= 1200
+        && data.status is string
+        && data.status in ['PENDING', 'PREPARING', 'COMPLETED']
+        && data.created_at is timestamp;
+    }
+
+    match /hormone_daily_logs/{logId} {
+      allow get: if isValidId(logId) && isVerifiedUser() && (
+        existing().user_id == request.auth.uid || isAdmin()
+      );
+      allow list: if isVerifiedUser() && (
+        existing().user_id == request.auth.uid || isAdmin()
+      );
+      allow create: if isValidId(logId)
+        && isVerifiedUser()
+        && isValidHormoneDailyLog(incoming())
+        && logId == (request.auth.uid + '_' + incoming().log_date)
+        && incoming().created_at == request.time
+        && incoming().updated_at == request.time;
+      allow update: if isValidId(logId)
+        && isVerifiedUser()
+        && isValidHormoneDailyLog(incoming())
+        && isOwner(existing().user_id)
+        && incoming().user_id == existing().user_id
+        && incoming().log_date == existing().log_date
+        && incoming().created_at == existing().created_at
+        && incoming().updated_at == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'daily_score',
+          'habits_state',
+          'supplements_state',
+          'updated_at'
+        ]);
+      allow delete: if false;
+    }
+
+    match /quick_meal_orders/{orderId} {
+      allow get: if isValidId(orderId) && isVerifiedUser() && (
+        existing().user_id == request.auth.uid || isAdmin()
+      );
+      allow list: if isVerifiedUser() && (
+        existing().user_id == request.auth.uid || isAdmin()
+      );
+      allow create: if isValidId(orderId)
+        && isVerifiedUser()
+        && isValidQuickMealOrder(incoming())
+        && incoming().status == 'PENDING'
+        && incoming().created_at == request.time;
+      allow update: if isValidId(orderId)
+        && isAdmin()
+        && isValidQuickMealOrder(incoming())
+        && existing().status != 'COMPLETED'
+        && incoming().user_id == existing().user_id
+        && incoming().created_at == existing().created_at
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status']);
+      allow delete: if false;
+    }
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "name": "Healthy_Brunchy Sol+ | Alpha Hormone Portal",
+  "description": "منظومة Healthy_Brunchy Sol+ في ميلة (الجزائر) لوحدة التوازن الهرموني والأداء الطبيعي: طبق Alpha Power Plate خالٍ 100% من البلاستيك الساخن ولوحة تتبع مؤشر التستوستيرون اليومي والأسبوعي.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
