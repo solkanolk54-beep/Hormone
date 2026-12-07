@@ -125,7 +125,12 @@ service cloud.firestore {
           'meal_name',
           'include_t_shot',
           'packaging',
-          'total_price_dzd',
+          'delivery_mode',
+          'district_or_note',
+          'payment_method',
+          'subtotal_dzd',
+          'delivery_fee_dzd',
+          'total_dzd',
           'status',
           'created_at'
         ])
@@ -137,7 +142,12 @@ service cloud.firestore {
           'meal_name',
           'include_t_shot',
           'packaging',
-          'total_price_dzd',
+          'delivery_mode',
+          'district_or_note',
+          'payment_method',
+          'subtotal_dzd',
+          'delivery_fee_dzd',
+          'total_dzd',
           'status',
           'created_at'
         ])
@@ -145,7 +155,6 @@ service cloud.firestore {
         && data.user_id.size() >= 1
         && data.user_id.size() <= 128
         && data.user_id.matches('^[a-zA-Z0-9_\\-]+$')
-        && data.user_id == request.auth.uid
         && data.customer_name is string
         && data.customer_name.size() >= 2
         && data.customer_name.size() <= 80
@@ -160,11 +169,22 @@ service cloud.firestore {
         && data.meal_name.size() <= 100
         && data.include_t_shot is bool
         && data.packaging == 'ECO_NO_PLASTIC'
-        && data.total_price_dzd is int
-        && data.total_price_dzd >= 650
-        && data.total_price_dzd <= 1200
+        && data.delivery_mode is string
+        && data.delivery_mode in ['PICKUP', 'DELIVERY_MILA']
+        && data.district_or_note is string
+        && data.district_or_note.size() <= 160
+        && (data.delivery_mode != 'DELIVERY_MILA' || data.district_or_note.size() >= 3)
+        && data.payment_method is string
+        && data.payment_method in ['CASH_ON_DELIVERY', 'BARIDIMOB_EDAHABIA']
+        && data.subtotal_dzd is int
+        && data.subtotal_dzd >= 650
+        && data.subtotal_dzd <= 1100
+        && data.delivery_fee_dzd is int
+        && data.delivery_fee_dzd in [0, 200]
+        && data.total_dzd is int
+        && data.total_dzd == data.subtotal_dzd + data.delivery_fee_dzd
         && data.status is string
-        && data.status in ['PENDING', 'PREPARING', 'COMPLETED']
+        && data.status in ['PENDING', 'PREPARING', 'READY', 'DELIVERED']
         && data.created_at is timestamp;
     }
 
@@ -208,12 +228,13 @@ service cloud.firestore {
       allow create: if isValidId(orderId)
         && isVerifiedUser()
         && isValidQuickMealOrder(incoming())
+        && incoming().user_id == request.auth.uid
         && incoming().status == 'PENDING'
         && incoming().created_at == request.time;
       allow update: if isValidId(orderId)
         && isAdmin()
         && isValidQuickMealOrder(incoming())
-        && existing().status != 'COMPLETED'
+        && existing().status != 'DELIVERED'
         && incoming().user_id == existing().user_id
         && incoming().created_at == existing().created_at
         && incoming().diff(existing()).affectedKeys().hasOnly(['status']);

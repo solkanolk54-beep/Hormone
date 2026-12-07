@@ -1,5 +1,9 @@
 export type MealCode = 'HB_ALPHA_CHICKEN_650' | 'HB_ALPHA_BEEF_850';
 
+export type DeliveryMode = 'PICKUP' | 'DELIVERY_MILA';
+export type PaymentMethod = 'CASH_ON_DELIVERY' | 'BARIDIMOB_EDAHABIA';
+export type OrderStatus = 'PENDING' | 'PREPARING' | 'READY' | 'DELIVERED';
+
 export type HabitKey =
   | 'sleep_7h'
   | 'heavy_resistance'
@@ -35,8 +39,14 @@ export interface QuickMealOrderRecord {
   meal_name: string;
   include_t_shot: boolean;
   packaging: 'ECO_NO_PLASTIC';
+  delivery_mode: DeliveryMode;
+  district_or_note: string;
+  payment_method: PaymentMethod;
+  subtotal_dzd: number;
+  delivery_fee_dzd: number;
+  total_dzd: number;
   total_price_dzd: number;
-  status: 'PENDING' | 'PREPARING' | 'COMPLETED';
+  status: OrderStatus;
   created_at: string;
 }
 
@@ -45,6 +55,7 @@ export interface MealVariant {
   titleAr: string;
   subtitleAr: string;
   proteinSpecAr: string;
+  proteinShortAr: string;
   priceDzd: number;
   priceRangeLabel: string;
   directCostDzd: number;
@@ -54,6 +65,7 @@ export interface MealVariant {
 }
 
 export const T_SHOT_PRICE_DZD = 200;
+export const DELIVERY_FEE_MILA_DZD = 200;
 
 export const ALPHA_MACROS = {
   calories: 620,
@@ -62,12 +74,30 @@ export const ALPHA_MACROS = {
   fatsG: 24,
 } as const;
 
+export const DELIVERY_MODE_LABELS: Record<DeliveryMode, string> = {
+  PICKUP: 'استلام مجاني من المطعم (ميلة — حي بن عزوز المكي "الكمونية")',
+  DELIVERY_MILA: 'توصيل داخل مدينة ميلة (+200 دج)',
+};
+
+export const PAYMENT_METHOD_LABELS: Record<PaymentMethod, string> = {
+  CASH_ON_DELIVERY: 'الدفع عند الاستلام (نقداً)',
+  BARIDIMOB_EDAHABIA: 'BaridiMob / البطاقة الذهبية',
+};
+
+export const ORDER_STATUS_LABELS: Record<OrderStatus, string> = {
+  PENDING: 'قيد الانتظار',
+  PREPARING: 'قيد التحضير',
+  READY: 'جاهز للتسليم',
+  DELIVERED: 'تم التسليم',
+};
+
 export const MEAL_VARIANTS: Record<MealCode, MealVariant> = {
   HB_ALPHA_CHICKEN_650: {
     code: 'HB_ALPHA_CHICKEN_650',
     titleAr: 'طبق الألفا — نسخة الدجاج المشوي',
     subtitleAr: 'Alpha Power Plate · Chicken Edition',
     proteinSpecAr: '180غ صدر دجاج مشوي متبل بالثوم والزنجبيل والكركم',
+    proteinShortAr: 'دجاج مشوي (180غ)',
     priceDzd: 650,
     priceRangeLabel: '650 دج',
     directCostDzd: 400,
@@ -85,6 +115,7 @@ export const MEAL_VARIANTS: Record<MealCode, MealVariant> = {
     titleAr: 'طبق الألفا — نسخة اللحم البقري على الفحم',
     subtitleAr: 'Alpha Power Plate · Charcoal Beef Edition',
     proteinSpecAr: '180غ لحم بقري مشوي على الفحم غني بالزنك والكرياتين الطبيعي',
+    proteinShortAr: 'لحم بقري على الفحم (180غ)',
     priceDzd: 850,
     priceRangeLabel: '850 – 900 دج',
     directCostDzd: 580,
@@ -103,6 +134,7 @@ export interface HabitConfigItem {
   key: HabitKey;
   titleAr: string;
   detailAr: string;
+  recommendationAr: string;
   weight: number;
 }
 
@@ -111,30 +143,40 @@ export const HABITS_CONFIG: HabitConfigItem[] = [
     key: 'sleep_7h',
     titleAr: 'النوم العميق (+7 ساعات)',
     detailAr: 'إفراز ذروة هرمون النمو والتستوستيرون الليلي وخفض الكورتيزول الصباحي.',
+    recommendationAr:
+      'ثبّت موعد نومك قبل منتصف الليل بـ 7 إلى 8 ساعات متواصلة، وتجنّب الشاشات قبل النوم بـ 45 دقيقة مع جرعة Magnesium Glycinate.',
     weight: 25,
   },
   {
     key: 'heavy_resistance',
     titleAr: 'تمرين مقاومة ثقيل',
     detailAr: 'تمارين مركبة (سكوات، ديدليفت، دفع) لتحفيز المستقبلات الأندروجينية.',
+    recommendationAr:
+      'أدرج 3 إلى 4 حصص أسبوعية من التمارين المركبة (سكوات، ضغط، سحب) بكثافة عالية لتحفيز التستوستيرون الحر.',
     weight: 25,
   },
   {
     key: 'healthy_fats_zinc',
     titleAr: 'دهون صحية وزنك (زيت زيتون + بيض + بذور يقطين)',
     detailAr: 'توفير الكوليسترول الجيد والزنك اللازمين لتصنيع التستوستيرون طبيعياً.',
+    recommendationAr:
+      'احرص على تناول طبق Alpha Power Plate بانتظام مع 2 بيض كامل وزيت الزيتون البكر وبذور اليقطين لتغطية حاجة الزنك والدهون الأساسية.',
     weight: 20,
   },
   {
     key: 'anti_estrogen',
     titleAr: 'مضادات الإستروجين (بروكلي + جرجير + فطر + رمان)',
     detailAr: 'تثبيط إنزيم الأروماتاز طبيعياً وتقليل تحويل التستوستيرون إلى إستروجين زائد.',
+    recommendationAr:
+      'أضف حصة البروكلي والفطر الأبيض والجرجير يومياً مع T-Booster Shot بالرمان والزنجبيل لكبح إنزيم الأروماتاز طبيعياً.',
     weight: 15,
   },
   {
     key: 'avoid_sugar_plastic',
     titleAr: 'تجنب السكريات والبلاستيك الساخن (0% BPA)',
     detailAr: 'منع ارتفاع الأنسولين المفاجئ وحماية الجسم من محاكيات الإستروجين البلاستيكية.',
+    recommendationAr:
+      'امنع نهائياً تقديم أو تسخين الوجبات الساخنة في البلاستيك، واستبدل السكريات البسيطة بالكربوهيدرات المعقدة مثل الأرز البسمتي والشعير.',
     weight: 15,
   },
 ];
@@ -232,9 +274,33 @@ export function calculateWeeklyAverage(scores: number[]): number {
   return Math.round(sum / scores.length);
 }
 
-export function calculateOrderTotal(mealCode: MealCode, includeTShot: boolean): number {
+export interface OrderCheckoutBreakdown {
+  subtotal_dzd: number;
+  delivery_fee_dzd: number;
+  total_dzd: number;
+}
+
+export function calculateCheckoutBreakdown(
+  mealCode: MealCode,
+  includeTShot: boolean,
+  deliveryMode: DeliveryMode = 'PICKUP'
+): OrderCheckoutBreakdown {
   const base = MEAL_VARIANTS[mealCode].priceDzd;
-  return base + (includeTShot ? T_SHOT_PRICE_DZD : 0);
+  const subtotal_dzd = base + (includeTShot ? T_SHOT_PRICE_DZD : 0);
+  const delivery_fee_dzd = deliveryMode === 'DELIVERY_MILA' ? DELIVERY_FEE_MILA_DZD : 0;
+  return {
+    subtotal_dzd,
+    delivery_fee_dzd,
+    total_dzd: subtotal_dzd + delivery_fee_dzd,
+  };
+}
+
+export function calculateOrderTotal(
+  mealCode: MealCode,
+  includeTShot: boolean,
+  deliveryMode: DeliveryMode = 'PICKUP'
+): number {
+  return calculateCheckoutBreakdown(mealCode, includeTShot, deliveryMode).total_dzd;
 }
 
 export interface QuickOrderValidationResult {
@@ -244,6 +310,9 @@ export interface QuickOrderValidationResult {
     customerName?: string;
     phoneNumber?: string;
     mealCode?: string;
+    deliveryMode?: string;
+    districtOrNote?: string;
+    paymentMethod?: string;
   };
 }
 
@@ -251,10 +320,16 @@ export function validateQuickOrderForm(input: {
   customerName: string;
   phoneNumber: string;
   mealCode: string;
+  deliveryMode?: string;
+  districtOrNote?: string;
+  paymentMethod?: string;
 }): QuickOrderValidationResult {
   const errors: QuickOrderValidationResult['errors'] = {};
   const trimmedName = input.customerName.trim();
   const compactPhone = input.phoneNumber.replace(/[\s\-().]/g, '');
+  const deliveryMode = (input.deliveryMode || 'PICKUP') as string;
+  const paymentMethod = (input.paymentMethod || 'CASH_ON_DELIVERY') as string;
+  const district = (input.districtOrNote || '').trim();
 
   if (trimmedName.length < 2 || trimmedName.length > 80) {
     errors.customerName = 'يرجى إدخال الاسم الكامل (حرفان على الأقل).';
@@ -269,6 +344,20 @@ export function validateQuickOrderForm(input: {
     errors.mealCode = 'يرجى اختيار نسخة طبق الألفا المطلوبة.';
   }
 
+  if (deliveryMode !== 'PICKUP' && deliveryMode !== 'DELIVERY_MILA') {
+    errors.deliveryMode = 'يرجى اختيار طريقة الاستلام أو التوصيل.';
+  }
+
+  if (deliveryMode === 'DELIVERY_MILA' && (district.length < 3 || district.length > 160)) {
+    errors.districtOrNote = 'يرجى إدخال اسم الحي أو العنوان داخل ميلة للتوصيل.';
+  } else if (district.length > 160) {
+    errors.districtOrNote = 'يجب ألا تتجاوز الملاحظة 160 حرفاً.';
+  }
+
+  if (paymentMethod !== 'CASH_ON_DELIVERY' && paymentMethod !== 'BARIDIMOB_EDAHABIA') {
+    errors.paymentMethod = 'يرجى اختيار طريقة دفع صالحة.';
+  }
+
   return {
     valid: Object.keys(errors).length === 0,
     normalizedPhone: compactPhone,
@@ -281,7 +370,16 @@ export const RESTAURANT_WHATSAPP_INTL = '213558327813';
 
 export function buildWhatsAppOrderMessage(order: QuickMealOrderRecord): string {
   const shotLine = order.include_t_shot ? 'نعم (+200 دج)' : 'لا';
-  return [
+  const deliveryLabel =
+    order.delivery_mode === 'DELIVERY_MILA'
+      ? `توصيل داخل ميلة (+${order.delivery_fee_dzd} دج)`
+      : 'استلام مجاني من المطعم (حي بن عزوز المكي "الكمونية")';
+  const paymentLabel =
+    order.payment_method === 'BARIDIMOB_EDAHABIA'
+      ? 'BaridiMob / البطاقة الذهبية'
+      : 'الدفع عند الاستلام';
+
+  const lines = [
     'طلب جديد — Healthy_Brunchy Sol+ (ميلة)',
     `رقم المرجع: ${order.id}`,
     `الاسم: ${order.customer_name}`,
@@ -289,8 +387,15 @@ export function buildWhatsAppOrderMessage(order: QuickMealOrderRecord): string {
     `الوجبة: ${order.meal_name} (${order.meal_code})`,
     `إضافة T-Booster Shot: ${shotLine}`,
     `التغليف: ${order.packaging} (0% بلاستيك ساخن)`,
-    `الإجمالي: ${order.total_price_dzd} دج`,
-  ].join('\n');
+    `الاستلام / التوصيل: ${deliveryLabel}`,
+  ];
+  if (order.district_or_note) {
+    lines.push(`العنوان / الملاحظة: ${order.district_or_note}`);
+  }
+  lines.push(`الدفع: ${paymentLabel}`);
+  lines.push(`المجموع الفرعي: ${order.subtotal_dzd} دج | التوصيل: ${order.delivery_fee_dzd} دج`);
+  lines.push(`الإجمالي النهائي: ${order.total_dzd} دج`);
+  return lines.join('\n');
 }
 
 export function buildWhatsAppOrderUrl(order: QuickMealOrderRecord): string {
@@ -306,11 +411,11 @@ export function getTodayIsoDate(): string {
   return `${y}-${m}-${d}`;
 }
 
-export function buildLast7DaysRange(endDateIso: string): string[] {
+export function buildLastNDaysRange(endDateIso: string, days: number): string[] {
   const parts = endDateIso.split('-').map(Number);
   const base = new Date(Date.UTC(parts[0], parts[1] - 1, parts[2]));
   const result: string[] = [];
-  for (let offset = 6; offset >= 0; offset--) {
+  for (let offset = days - 1; offset >= 0; offset--) {
     const dt = new Date(base.getTime() - offset * 86400000);
     const y = dt.getUTCFullYear();
     const m = String(dt.getUTCMonth() + 1).padStart(2, '0');
@@ -318,6 +423,118 @@ export function buildLast7DaysRange(endDateIso: string): string[] {
     result.push(`${y}-${m}-${d}`);
   }
   return result;
+}
+
+export function buildLast7DaysRange(endDateIso: string): string[] {
+  return buildLastNDaysRange(endDateIso, 7);
+}
+
+export interface HabitAdherenceItem {
+  key: HabitKey;
+  titleAr: string;
+  weight: number;
+  completed_days: number;
+  adherence_pct: number;
+}
+
+export interface HormoneSummaryReport {
+  window_days: 7 | 30;
+  logged_days: number;
+  average_score: number;
+  peak_score: number;
+  supplement_adherence_pct: number;
+  habit_adherence: HabitAdherenceItem[];
+  weakest_habit: HabitAdherenceItem;
+  recommendation_ar: string;
+  daily_series: Array<{
+    log_date: string;
+    daily_score: number;
+    logged: boolean;
+  }>;
+}
+
+export function computeHormoneSummaryReport(
+  logs: HormoneDailyLogRecord[],
+  endDateIso: string,
+  days: 7 | 30
+): HormoneSummaryReport {
+  const dateRange = buildLastNDaysRange(endDateIso, days);
+  const logByDate = new Map<string, HormoneDailyLogRecord>();
+  for (const log of logs) {
+    logByDate.set(log.log_date, log);
+  }
+
+  const daily_series = dateRange.map((d) => {
+    const found = logByDate.get(d);
+    return {
+      log_date: d,
+      daily_score: found ? found.daily_score : 0,
+      logged: Boolean(found),
+    };
+  });
+
+  const windowLogs = dateRange
+    .map((d) => logByDate.get(d))
+    .filter((item): item is HormoneDailyLogRecord => Boolean(item));
+
+  const logged_days = windowLogs.length;
+  const average_score =
+    logged_days > 0
+      ? Math.round(windowLogs.reduce((acc, l) => acc + l.daily_score, 0) / logged_days)
+      : 0;
+  const peak_score =
+    logged_days > 0 ? Math.max(...windowLogs.map((l) => l.daily_score)) : 0;
+
+  let totalSupplementsChecked = 0;
+  for (const log of windowLogs) {
+    for (const sup of SUPPLEMENTS_CONFIG) {
+      if (log.supplements_state?.[sup.key] === true) {
+        totalSupplementsChecked += 1;
+      }
+    }
+  }
+  const supplement_adherence_pct =
+    logged_days > 0
+      ? Math.round((totalSupplementsChecked / (logged_days * SUPPLEMENTS_CONFIG.length)) * 100)
+      : 0;
+
+  const habit_adherence: HabitAdherenceItem[] = HABITS_CONFIG.map((h) => {
+    const completed_days = windowLogs.filter((l) => l.habits_state?.[h.key] === true).length;
+    const adherence_pct = logged_days > 0 ? Math.round((completed_days / logged_days) * 100) : 0;
+    return {
+      key: h.key,
+      titleAr: h.titleAr,
+      weight: h.weight,
+      completed_days,
+      adherence_pct,
+    };
+  });
+
+  const sortedByWeakest = [...habit_adherence].sort((a, b) => {
+    if (a.adherence_pct !== b.adherence_pct) {
+      return a.adherence_pct - b.adherence_pct;
+    }
+    return b.weight - a.weight;
+  });
+
+  const weakest_habit = sortedByWeakest[0];
+  const habitMeta = HABITS_CONFIG.find((h) => h.key === weakest_habit.key);
+  const recommendation_ar =
+    logged_days === 0
+      ? 'ابدأ بتسجيل عادات اليوم الأول في القائمة اليومية لتوليد توصية مخصصة لمؤشرك.'
+      : habitMeta?.recommendationAr || '';
+
+  return {
+    window_days: days,
+    logged_days,
+    average_score,
+    peak_score,
+    supplement_adherence_pct,
+    habit_adherence,
+    weakest_habit,
+    recommendation_ar,
+    daily_series,
+  };
 }
 
 export const PROBLEM_DISRUPTORS = [
@@ -354,16 +571,16 @@ export const FAQ_ITEMS = [
     a: 'الحرارة العالية للطعام داخل العلب البلاستيكية تسرّب مركبات الفثالات وBPA التي تحاكي الإستروجين في الجسم. في Healthy_Brunchy Sol+ ميلة، نستخدم عبوات كرتونية صحية معتمدة (ECO_NO_PLASTIC) تحفظ جودة الماكروز ونظافة التوازن الهرموني.',
   },
   {
-    q: 'هل طبق Alpha Power Plate مخصص للرياضيين فقط؟',
-    a: 'هو مصمم لرياضيي القوة وكمال الأجسام ولكل رجل في ميلة يبحث عن طاقة ذهنية وبدنية أعلى، نوم أعمق، وتكوين جسم أنظف بـ 52غ بروتين و620 سعرة حرارية متوازنة.',
+    q: 'ما هي خيارات التوصيل والدفع المعتمدة في ميلة؟',
+    a: 'نوفر الاستلام المجاني من المطعم في ميلة (حي بن عزوز المكي "الكمونية") أو التوصيل السريع داخل أحياء ميلة برسوم مرجعية +200 دج، مع دعم الدفع نقداً عند الاستلام أو عبر BaridiMob والبطاقة الذهبية.',
   },
   {
     q: 'ما الفرق بين نسخة الدجاج (650 دج) ونسخة اللحم البقري (850 دج)؟',
-    a: 'نسخة الدجاج تمنحك 180غ صدر دجاج متبل بالثوم والزنجبيل والكركم بسعر يومي اقتصادي (650 دج)، بينما تمنحك نسخة اللحم البقري على الفحم جرعة طبيعية أغنى بالزنك والحديد والكرياتين (850 دج).',
+    a: 'نسخة الدجاج تمنحك 180غ صدر دجاج متبل بالثوم والزنجبيل والكركم بسعر يومي اقتصادي (650 دج)، بينما تمنحك نسخة اللحم البقري على الفحم جرعة طبيعية أغنى بالزنك والحديد والكرياتين (850–900 دج).',
   },
   {
-    q: 'كيف يرتبط الطبق مع لوحة التتبع في المنصة؟',
-    a: 'التغذية تمثل ركيزة أساسية (الدهون الصحية، الزنك، ومضادات الأروماتاز = 35% من المؤشر)، وتكملها مع تتبع النوم العميق، تمرين المقاومة، والابتعاد عن السكر والبلاستيك للوصول إلى مؤشر T-Score أعلى من 80%.',
+    q: 'كيف يرتبط الطبق مع لوحة التتبع والتقارير الأسبوعية والشهرية؟',
+    a: 'التغذية تمثل ركيزة أساسية (الدهون الصحية، الزنك، ومضادات الأروماتاز = 35% من المؤشر)، وتكملها مع تتبع النوم العميق وتمرين المقاومة لمراقبة تقرير 7 أيام و30 يوماً واكتشاف أضعف عادة لتحسينها.',
   },
 ];
 
@@ -372,7 +589,7 @@ export const MARKETING_POST_AR = `🔥 هل تشعر بخمول دائم أو ب
 
 مابين البلاستيك الساخن (BPA)، الزيوت المهدرجة، ونقص الزنك ومضادات الأروماتاز، يخسر جسمك جزءاً كبيراً من أدائه الطبيعي يومياً.
 
-نقدم لكم في ميلة من خط Elite Healthy Food by Healthy_Brunchy Sol+ (مقابل وكالة التشغيل):
+نقدم لكم في ميلة من خط Elite Healthy Food by Healthy_Brunchy Sol+ (حي بن عزوز المكي "الكمونية"):
 🥩 طبق الألفا — Alpha Power Plate
 المصمم علمياً لدعم التستوستيرون طبيعياً وخفض الإستروجين الزائد:
 • 180غ بروتين مشوي (لحم بقري على الفحم أو دجاج متبل بالثوم والزنجبيل والكركم)
@@ -385,10 +602,11 @@ export const MARKETING_POST_AR = `🔥 هل تشعر بخمول دائم أو ب
 
 📦 الميزة الفارقة: علبة كرتونية صحية 100% خالية من البلاستيك الساخن (0% Hot Plastic)
 
-💰 الأسعار المعتمدة في ميلة:
+💰 الأسعار والتوصيل في ميلة:
 • نسخة الدجاج المشوي: 650 دج
-• نسخة اللحم البقري على الفحم: 850 دج
+• نسخة اللحم البقري على الفحم: 850 – 900 دج
 • إضافة T-Booster Shot (رمان مركز + زنجبيل + قرفة): +200 دج
+• استلام مجاني من المطعم أو توصيل داخل ميلة (+200 دج) — دفع عند الاستلام أو BaridiMob / الذهبية
 
-📍 الموقع: ميلة — مقابل وكالة التشغيل (Healthy_Brunchy Sol+)
+📍 الموقع: ميلة — حي بن عزوز المكي "الكمونية" (Healthy_Brunchy Sol+)
 📲 اطلب وجبتك الآن وراقب مؤشر أدائك اليومي عبر منصتنا الرقمية!`;

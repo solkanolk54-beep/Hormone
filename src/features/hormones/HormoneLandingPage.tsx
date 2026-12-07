@@ -14,15 +14,21 @@ import {
   MEAL_VARIANTS,
   PROBLEM_DISRUPTORS,
   type MealCode,
+  type QuickMealOrderRecord,
 } from './hormoneLogic';
 import { MarketingAssetsSection } from './MarketingAssetsSection';
+import { DeliveryAndPaymentBox } from './DeliveryAndPaymentBox';
 
 interface HormoneLandingPageProps {
+  userId: string;
+  onOrderCreated: (order: QuickMealOrderRecord) => void;
   onOpenOrderModal: (mealCode: MealCode) => void;
   onNavigateDashboard: () => void;
 }
 
 export const HormoneLandingPage: React.FC<HormoneLandingPageProps> = ({
+  userId,
+  onOrderCreated,
   onOpenOrderModal,
   onNavigateDashboard,
 }) => {
@@ -50,7 +56,7 @@ export const HormoneLandingPage: React.FC<HormoneLandingPageProps> = ({
                   <span aria-hidden="true" className="text-emerald-700">·</span>
                   <span className="inline-flex items-center gap-1 text-emerald-200/85">
                     <MapPin className="w-3.5 h-3.5 text-amber-400" />
-                    ميلة (مقابل وكالة التشغيل)
+                    ميلة (حي بن عزوز المكي "الكمونية")
                   </span>
                 </div>
 
@@ -369,6 +375,9 @@ export const HormoneLandingPage: React.FC<HormoneLandingPageProps> = ({
           </div>
         </div>
       </section>
+
+      {/* Mila Delivery & Payment Checkout Box */}
+      <DeliveryAndPaymentBox userId={userId} onOrderCreated={onOrderCreated} />
 
       {/* Marketing & Poster Assets */}
       <MarketingAssetsSection />

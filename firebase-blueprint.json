@@ -54,7 +54,7 @@
     },
     "QuickMealOrder": {
       "title": "QuickMealOrder",
-      "description": "Alpha Power Plate quick order placed from the landing page or hormone portal.",
+      "description": "Alpha Power Plate order with Mila delivery/pickup mode, payment method, and zero hot plastic packaging.",
       "type": "object",
       "properties": {
         "user_id": {
@@ -97,13 +97,37 @@
           "enum": ["ECO_NO_PLASTIC"],
           "description": "Zero hot plastic eco-kraft packaging standard."
         },
-        "total_price_dzd": {
+        "delivery_mode": {
+          "type": "string",
+          "enum": ["PICKUP", "DELIVERY_MILA"],
+          "description": "Free pickup from Mila restaurant or local Mila delivery."
+        },
+        "district_or_note": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 160,
+          "description": "Mila neighborhood/address or kitchen note."
+        },
+        "payment_method": {
+          "type": "string",
+          "enum": ["CASH_ON_DELIVERY", "BARIDIMOB_EDAHABIA"],
+          "description": "Cash on delivery or BaridiMob / Edahabia card."
+        },
+        "subtotal_dzd": {
           "type": "integer",
-          "description": "Total order price in Algerian Dinar (DZD)."
+          "description": "Meal + T-Booster Shot subtotal in DZD."
+        },
+        "delivery_fee_dzd": {
+          "type": "integer",
+          "description": "Delivery fee in DZD (0 or 200)."
+        },
+        "total_dzd": {
+          "type": "integer",
+          "description": "Total order price in DZD."
         },
         "status": {
           "type": "string",
-          "enum": ["PENDING", "PREPARING", "COMPLETED"],
+          "enum": ["PENDING", "PREPARING", "READY", "DELIVERED"],
           "description": "Order fulfillment status."
         },
         "created_at": {
@@ -120,7 +144,12 @@
         "meal_name",
         "include_t_shot",
         "packaging",
-        "total_price_dzd",
+        "delivery_mode",
+        "district_or_note",
+        "payment_method",
+        "subtotal_dzd",
+        "delivery_fee_dzd",
+        "total_dzd",
         "status",
         "created_at"
       ]
@@ -137,7 +166,7 @@
       "schema": {
         "$ref": "#/entities/QuickMealOrder"
       },
-      "description": "Stores customer quick orders for Alpha Power Plate (ECO_NO_PLASTIC)."
+      "description": "Stores customer quick orders and Mila checkout orders (ECO_NO_PLASTIC)."
     }
   }
 }

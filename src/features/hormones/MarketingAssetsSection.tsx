@@ -64,7 +64,7 @@ export const MarketingAssetsSection: React.FC = () => {
                       Healthy_Brunchy Sol+
                     </div>
                     <div className="text-xs text-emerald-100/80">
-                      ميلة · مقابل وكالة التشغيل
+                      ميلة · حي بن عزوز المكي "الكمونية"
                     </div>
                   </div>
                   <div

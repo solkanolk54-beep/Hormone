@@ -22,6 +22,7 @@ import {
   getHormoneStatus,
   getTodayIsoDate,
   buildWhatsAppOrderUrl,
+  ORDER_STATUS_LABELS,
   type HabitsState,
   type SupplementsState,
   type HabitKey,
@@ -29,6 +30,7 @@ import {
   type MealCode,
   type QuickMealOrderRecord,
 } from './hormoneLogic';
+import { HormoneSummaryReports } from './HormoneSummaryReports';
 import {
   auth,
   signInWithGoogle,
@@ -67,6 +69,7 @@ export const HormoneOptimizationTab: React.FC<HormoneOptimizationTabProps> = ({
   const [weeklyAverage, setWeeklyAverage] = useState<number>(0);
   const [syncState, setSyncState] = useState<SyncState>('loading');
   const [syncError, setSyncError] = useState<string | null>(null);
+  const [syncVersion, setSyncVersion] = useState<number>(0);
   const [firebaseUser, setFirebaseUser] = useState<User | null>(auth.currentUser);
   const [authBusy, setAuthBusy] = useState(false);
 
@@ -176,6 +179,7 @@ export const HormoneOptimizationTab: React.FC<HormoneOptimizationTabProps> = ({
           });
         }
         setSyncState('saved');
+        setSyncVersion((v) => v + 1);
       } catch (err) {
         setSyncState('error');
         setSyncError(err instanceof Error ? err.message : 'خطأ أثناء المزامنة.');
@@ -626,9 +630,11 @@ export const HormoneOptimizationTab: React.FC<HormoneOptimizationTabProps> = ({
                         </a>
                         <div className="text-left">
                           <div className="font-mono font-bold text-amber-400 tabular-nums">
-                            {ord.total_price_dzd} دج
+                            {ord.total_dzd} دج
                           </div>
-                          <div className="text-[11px] text-emerald-300">{ord.status}</div>
+                          <div className="text-[11px] text-emerald-300">
+                            {ORDER_STATUS_LABELS[ord.status]}
+                          </div>
                         </div>
                       </div>
                     </div>
@@ -638,6 +644,14 @@ export const HormoneOptimizationTab: React.FC<HormoneOptimizationTabProps> = ({
             </div>
           </div>
         </div>
+
+        {/* 7-Day / 30-Day Periodic Reports */}
+        <HormoneSummaryReports
+          userId={userId}
+          selectedDate={selectedDate}
+          refreshVersion={syncVersion}
+          onOpenOrderModal={onOpenOrderModal}
+        />
       </div>
     </div>
   );

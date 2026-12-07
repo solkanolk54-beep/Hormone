@@ -20,8 +20,11 @@ test('Dirty Dozen payload constraints exist in firestore.rules', () => {
     'isValidSupplementsMap',
     'incoming().created_at == request.time',
     'incoming().updated_at == request.time',
-    "existing().status != 'COMPLETED'",
+    "existing().status != 'DELIVERED'",
     "data.meal_code in ['HB_ALPHA_CHICKEN_650', 'HB_ALPHA_BEEF_850']",
+    "data.delivery_mode in ['PICKUP', 'DELIVERY_MILA']",
+    "data.payment_method in ['CASH_ON_DELIVERY', 'BARIDIMOB_EDAHABIA']",
+    "data.status in ['PENDING', 'PREPARING', 'READY', 'DELIVERED']",
   ];
   for (const guard of requiredGuards) {
     assert.ok(rulesContent.includes(guard), `Missing guard: ${guard}`);

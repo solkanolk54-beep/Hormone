@@ -14,6 +14,7 @@ import {
   getDocs,
   setDoc,
   addDoc,
+  updateDoc,
   collection,
   query,
   where,
@@ -151,7 +152,7 @@ export async function fetchHormoneLogsFirestore(uid: string) {
     const q = query(
       collection(db, path),
       where('user_id', '==', uid),
-      limit(14)
+      limit(31)
     );
     const snap = await getDocs(q);
     return snap.docs.map((d) => d.data());
@@ -167,7 +168,12 @@ export async function createQuickMealOrderFirestore(params: {
   mealCode: 'HB_ALPHA_CHICKEN_650' | 'HB_ALPHA_BEEF_850';
   mealName: string;
   includeTShot: boolean;
-  totalPriceDzd: number;
+  deliveryMode: 'PICKUP' | 'DELIVERY_MILA';
+  districtOrNote: string;
+  paymentMethod: 'CASH_ON_DELIVERY' | 'BARIDIMOB_EDAHABIA';
+  subtotalDzd: number;
+  deliveryFeeDzd: number;
+  totalDzd: number;
 }): Promise<string> {
   const path = 'quick_meal_orders';
   try {
@@ -179,12 +185,29 @@ export async function createQuickMealOrderFirestore(params: {
       meal_name: params.mealName,
       include_t_shot: params.includeTShot,
       packaging: 'ECO_NO_PLASTIC',
-      total_price_dzd: params.totalPriceDzd,
+      delivery_mode: params.deliveryMode,
+      district_or_note: params.districtOrNote,
+      payment_method: params.paymentMethod,
+      subtotal_dzd: params.subtotalDzd,
+      delivery_fee_dzd: params.deliveryFeeDzd,
+      total_dzd: params.totalDzd,
       status: 'PENDING',
       created_at: serverTimestamp(),
     });
     return docRef.id;
   } catch (error) {
     handleFirestoreError(error, OperationType.CREATE, path);
+  }
+}
+
+export async function updateOrderStatusFirestore(
+  orderId: string,
+  status: 'PENDING' | 'PREPARING' | 'READY' | 'DELIVERED'
+): Promise<void> {
+  const path = `quick_meal_orders/${orderId}`;
+  try {
+    await updateDoc(doc(db, 'quick_meal_orders', orderId), { status });
+  } catch (error) {
+    handleFirestoreError(error, OperationType.UPDATE, path);
   }
 }

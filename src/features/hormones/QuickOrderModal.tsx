@@ -13,12 +13,17 @@ import {
 import {
   MEAL_VARIANTS,
   T_SHOT_PRICE_DZD,
+  DELIVERY_FEE_MILA_DZD,
   RESTAURANT_WHATSAPP_LOCAL,
-  calculateOrderTotal,
+  DELIVERY_MODE_LABELS,
+  PAYMENT_METHOD_LABELS,
+  calculateCheckoutBreakdown,
   validateQuickOrderForm,
   buildWhatsAppOrderMessage,
   buildWhatsAppOrderUrl,
   type MealCode,
+  type DeliveryMode,
+  type PaymentMethod,
   type QuickMealOrderRecord,
 } from './hormoneLogic';
 import { auth, createQuickMealOrderFirestore } from '../../lib/firebase';
@@ -42,10 +47,14 @@ export const QuickOrderModal: React.FC<QuickOrderModalProps> = ({
   const [phoneNumber, setPhoneNumber] = useState('');
   const [mealCode, setMealCode] = useState<MealCode>(initialMealCode);
   const [includeTShot, setIncludeTShot] = useState(false);
+  const [deliveryMode, setDeliveryMode] = useState<DeliveryMode>('PICKUP');
+  const [districtOrNote, setDistrictOrNote] = useState('');
+  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('CASH_ON_DELIVERY');
   const [fieldErrors, setFieldErrors] = useState<{
     customerName?: string;
     phoneNumber?: string;
     mealCode?: string;
+    districtOrNote?: string;
   }>({});
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -67,7 +76,7 @@ export const QuickOrderModal: React.FC<QuickOrderModalProps> = ({
 
   if (!isOpen) return null;
 
-  const totalPrice = calculateOrderTotal(mealCode, includeTShot);
+  const breakdown = calculateCheckoutBreakdown(mealCode, includeTShot, deliveryMode);
   const selectedVariant = MEAL_VARIANTS[mealCode];
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -78,6 +87,9 @@ export const QuickOrderModal: React.FC<QuickOrderModalProps> = ({
       customerName,
       phoneNumber,
       mealCode,
+      deliveryMode,
+      districtOrNote,
+      paymentMethod,
     });
 
     if (!validation.valid) {
@@ -98,6 +110,9 @@ export const QuickOrderModal: React.FC<QuickOrderModalProps> = ({
           phone_number: validation.normalizedPhone,
           meal_code: mealCode,
           include_t_shot: includeTShot,
+          delivery_mode: deliveryMode,
+          district_or_note: districtOrNote.trim(),
+          payment_method: paymentMethod,
         }),
       });
 
@@ -118,7 +133,12 @@ export const QuickOrderModal: React.FC<QuickOrderModalProps> = ({
             mealCode,
             mealName: selectedVariant.titleAr,
             includeTShot,
-            totalPriceDzd: totalPrice,
+            deliveryMode,
+            districtOrNote: districtOrNote.trim(),
+            paymentMethod,
+            subtotalDzd: breakdown.subtotal_dzd,
+            deliveryFeeDzd: breakdown.delivery_fee_dzd,
+            totalDzd: breakdown.total_dzd,
           });
         } catch (fsErr) {
           console.error('Firestore order sync note:', fsErr);
@@ -129,6 +149,7 @@ export const QuickOrderModal: React.FC<QuickOrderModalProps> = ({
       onOrderCreated(payload.order as QuickMealOrderRecord);
       setCustomerName('');
       setPhoneNumber('');
+      setDistrictOrNote('');
     } catch (err) {
       setSubmitError(err instanceof Error ? err.message : 'حدث خطأ أثناء إرسال الطلب.');
     } finally {
@@ -138,19 +159,19 @@ export const QuickOrderModal: React.FC<QuickOrderModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-4 overflow-y-auto"
       role="dialog"
       aria-modal="true"
       aria-labelledby="quick-order-title"
     >
-      <div className="relative w-full max-w-lg bg-[#0D1915] border border-[#1F3A30] rounded-2xl p-6 sm:p-8 shadow-2xl">
+      <div className="relative w-full max-w-lg bg-[#0D1915] border border-[#1F3A30] rounded-2xl p-6 sm:p-8 shadow-2xl my-auto">
         <div className="flex items-start justify-between gap-4 pb-5 border-b border-[#1F3A30]">
           <div>
             <h2 id="quick-order-title" className="font-display text-xl sm:text-2xl font-bold text-[#F3F7F5]">
               حجز وطلب طبق الألفا السريع
             </h2>
             <p className="mt-1 text-xs sm:text-sm text-emerald-100/70">
-              <span dir="ltr" className="inline-block">Healthy_Brunchy Sol+</span> · ميلة (مقابل وكالة التشغيل)
+              <span dir="ltr" className="inline-block">Healthy_Brunchy Sol+</span> · ميلة (حي بن عزوز المكي "الكمونية")
             </p>
           </div>
           <button
@@ -193,6 +214,18 @@ export const QuickOrderModal: React.FC<QuickOrderModalProps> = ({
                 <span className="font-semibold text-white">{confirmedOrder.meal_name}</span>
               </div>
               <div className="flex items-center justify-between border-b border-[#1F3A30] pb-2">
+                <span className="text-emerald-100/70">الاستلام / التوصيل</span>
+                <span className="text-xs text-white">
+                  {DELIVERY_MODE_LABELS[confirmedOrder.delivery_mode]}
+                </span>
+              </div>
+              <div className="flex items-center justify-between border-b border-[#1F3A30] pb-2">
+                <span className="text-emerald-100/70">الدفع</span>
+                <span className="text-xs text-white">
+                  {PAYMENT_METHOD_LABELS[confirmedOrder.payment_method]}
+                </span>
+              </div>
+              <div className="flex items-center justify-between border-b border-[#1F3A30] pb-2">
                 <span className="text-emerald-100/70">التغليف المعتمد</span>
                 <span className="font-mono text-xs text-emerald-300">
                   {confirmedOrder.packaging} (0% بلاستيك ساخن)
@@ -201,7 +234,7 @@ export const QuickOrderModal: React.FC<QuickOrderModalProps> = ({
               <div className="flex items-center justify-between">
                 <span className="text-emerald-100/70">المبلغ الإجمالي</span>
                 <span className="font-mono text-lg font-bold text-amber-400 tabular-nums">
-                  {confirmedOrder.total_price_dzd} دج
+                  {confirmedOrder.total_dzd} دج
                 </span>
               </div>
             </div>
@@ -260,7 +293,7 @@ export const QuickOrderModal: React.FC<QuickOrderModalProps> = ({
             </div>
           </div>
         ) : (
-          <form onSubmit={handleSubmit} className="mt-5 space-y-5" noValidate>
+          <form onSubmit={handleSubmit} className="mt-5 space-y-4" noValidate>
             <div>
               <label className="block text-sm font-medium text-emerald-100/90 mb-2">
                 اختر نسخة طبق الألفا
@@ -309,6 +342,83 @@ export const QuickOrderModal: React.FC<QuickOrderModalProps> = ({
                 onChange={(e) => setIncludeTShot(e.target.checked)}
                 className="h-5 w-5 rounded border-[#1F3A30] bg-[#0B1210] text-amber-500 focus:ring-amber-500 cursor-pointer"
               />
+            </div>
+
+            {/* Delivery & Payment compact selectors */}
+            <div className="grid grid-cols-2 gap-3">
+              <button
+                type="button"
+                onClick={() => setDeliveryMode('PICKUP')}
+                aria-pressed={deliveryMode === 'PICKUP'}
+                className={`p-2.5 rounded-xl border text-xs font-bold transition-colors ${
+                  deliveryMode === 'PICKUP'
+                    ? 'bg-[#132620] border-amber-500 text-white'
+                    : 'bg-[#0B1210] border-[#1F3A30] text-emerald-100/75'
+                }`}
+              >
+                استلام من المطعم (مجاني · الكمونية)
+              </button>
+              <button
+                type="button"
+                onClick={() => setDeliveryMode('DELIVERY_MILA')}
+                aria-pressed={deliveryMode === 'DELIVERY_MILA'}
+                className={`p-2.5 rounded-xl border text-xs font-bold transition-colors ${
+                  deliveryMode === 'DELIVERY_MILA'
+                    ? 'bg-[#132620] border-amber-500 text-white'
+                    : 'bg-[#0B1210] border-[#1F3A30] text-emerald-100/75'
+                }`}
+              >
+                توصيل في ميلة (+{DELIVERY_FEE_MILA_DZD} دج)
+              </button>
+            </div>
+
+            {deliveryMode === 'DELIVERY_MILA' && (
+              <div>
+                <label
+                  htmlFor="modal-district-input"
+                  className="block text-xs font-medium text-emerald-100/90 mb-1"
+                >
+                  الحي أو عنوان التوصيل في ميلة
+                </label>
+                <input
+                  id="modal-district-input"
+                  type="text"
+                  value={districtOrNote}
+                  onChange={(e) => setDistrictOrNote(e.target.value)}
+                  placeholder="مثال: حي 5 جويلية، ميلة"
+                  className="w-full px-3.5 py-2 bg-[#0B1210] border border-[#1F3A30] rounded-lg text-sm text-white placeholder:text-emerald-100/35 focus:outline-none focus:border-amber-500"
+                />
+                {fieldErrors.districtOrNote && (
+                  <p className="mt-1 text-xs text-rose-400">{fieldErrors.districtOrNote}</p>
+                )}
+              </div>
+            )}
+
+            <div className="grid grid-cols-2 gap-3">
+              <button
+                type="button"
+                onClick={() => setPaymentMethod('CASH_ON_DELIVERY')}
+                aria-pressed={paymentMethod === 'CASH_ON_DELIVERY'}
+                className={`p-2.5 rounded-xl border text-xs font-bold transition-colors ${
+                  paymentMethod === 'CASH_ON_DELIVERY'
+                    ? 'bg-[#132620] border-amber-500 text-white'
+                    : 'bg-[#0B1210] border-[#1F3A30] text-emerald-100/75'
+                }`}
+              >
+                الدفع عند الاستلام
+              </button>
+              <button
+                type="button"
+                onClick={() => setPaymentMethod('BARIDIMOB_EDAHABIA')}
+                aria-pressed={paymentMethod === 'BARIDIMOB_EDAHABIA'}
+                className={`p-2.5 rounded-xl border text-xs font-bold transition-colors ${
+                  paymentMethod === 'BARIDIMOB_EDAHABIA'
+                    ? 'bg-[#132620] border-amber-500 text-white'
+                    : 'bg-[#0B1210] border-[#1F3A30] text-emerald-100/75'
+                }`}
+              >
+                BaridiMob / الذهبية
+              </button>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -375,7 +485,7 @@ export const QuickOrderModal: React.FC<QuickOrderModalProps> = ({
                   </span>
                 </div>
                 <div className="font-mono text-2xl font-bold text-amber-400 tabular-nums">
-                  {totalPrice} دج
+                  {breakdown.total_dzd} دج
                 </div>
               </div>
               <button
