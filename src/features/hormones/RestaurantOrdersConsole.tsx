@@ -199,6 +199,10 @@ export const RestaurantOrdersConsole: React.FC<RestaurantOrdersConsoleProps> = (
                 <input
                   id="staff-passcode-input"
                   type="password"
+                  autoCapitalize="none"
+                  autoCorrect="off"
+                  spellCheck={false}
+                  autoComplete="current-password"
                   value={passcode}
                   onChange={(e) => setPasscode(e.target.value)}
                   placeholder="••••••••"
@@ -207,9 +211,9 @@ export const RestaurantOrdersConsole: React.FC<RestaurantOrdersConsoleProps> = (
               </div>
 
               {authError && (
-                <div className="flex items-center gap-2 text-xs text-rose-300 bg-rose-950/50 border border-rose-800/60 rounded-lg px-3 py-2">
-                  <AlertCircle className="w-4 h-4 shrink-0" />
-                  <span>{authError}</span>
+                <div className="flex items-start gap-2 text-xs text-rose-300 bg-rose-950/50 border border-rose-800/60 rounded-lg px-3 py-2.5 leading-relaxed">
+                  <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+                  <span>{authError} تأكد من حالة الأحرف (كبيرة/صغيرة) ومطابقتها لقيمة STAFF_PASSCODE.</span>
                 </div>
               )}
 

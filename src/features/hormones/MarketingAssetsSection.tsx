@@ -1,21 +1,10 @@
 import React, { useState } from 'react';
-import { Copy, Check, ShieldCheck } from 'lucide-react';
+import { ShieldCheck } from 'lucide-react';
 import { ALPHA_MACROS, MARKETING_POST_AR, SHOP_LOGO_SRC } from './hormoneLogic';
 
 export const MarketingAssetsSection: React.FC = () => {
-  const [copied, setCopied] = useState(false);
   const [posterImgFailed, setPosterImgFailed] = useState(false);
   const [shotImgFailed, setShotImgFailed] = useState(false);
-
-  const handleCopyPost = async () => {
-    try {
-      await navigator.clipboard.writeText(MARKETING_POST_AR);
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 2400);
-    } catch {
-      setCopied(false);
-    }
-  };
 
   return (
     <section
@@ -28,10 +17,10 @@ export const MarketingAssetsSection: React.FC = () => {
             Elite Healthy Food · الحملة التسويقية والبصرية
           </p>
           <h2 className="font-display text-2xl sm:text-4xl font-bold text-[#F3F7F5] text-balance">
-            بوستر الحملة ومنشور فيسبوك وإنستغرام الجاهز للإطلاق في ميلة
+            بوستر الحملة وتفاصيل طبق الألفا في ميلة
           </h2>
           <p className="mt-3 text-base text-emerald-100/75 leading-relaxed">
-            تصميم بصري يبرز العلبة الكرتونية الصحية وبطاقات الماكروز الدقيقة مع نص إعلاني مباشر لجمهور الرياضيين والمهتمين بالأداء الهرموني.
+            تصميم بصري يبرز العلبة الكرتونية الصحية وبطاقات الماكروز الدقيقة لجمهور الرياضيين والمهتمين بالأداء الهرموني.
           </p>
         </div>
 
@@ -126,28 +115,10 @@ export const MarketingAssetsSection: React.FC = () => {
             </div>
           </div>
 
-          {/* Copy-Ready Ad Post + T-Booster Shot Spotlight */}
+          {/* Alpha Plate Details Card + T-Booster Shot Spotlight */}
           <div className="lg:col-span-7 flex flex-col justify-between gap-6">
-            <div className="bg-[#0B1210] border border-[#1F3A30] rounded-2xl p-6 flex-1 flex flex-col">
-              <div className="flex items-center justify-between gap-4 pb-4 border-b border-[#1F3A30]">
-                <div>
-                  <h3 className="font-display text-lg font-bold text-white">
-                    منشور فيسبوك وإنستغرام الجاهز للنشر
-                  </h3>
-                  <p className="text-xs text-emerald-100/65">
-                    يبرز رفع التستوستيرون طبيعياً، الماكروز، الأسعار في ميلة، وتغليف ECO_NO_PLASTIC
-                  </p>
-                </div>
-                <button
-                  type="button"
-                  onClick={handleCopyPost}
-                  className="inline-flex items-center gap-2 px-4 py-2 text-xs font-bold rounded-lg bg-amber-500 hover:bg-amber-400 text-[#0B1210] transition-colors whitespace-nowrap shrink-0"
-                >
-                  {copied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
-                  {copied ? 'تم النسخ بنجاح' : 'نسخ النص الإعلاني'}
-                </button>
-              </div>
-              <pre className="mt-4 text-sm text-emerald-50/90 whitespace-pre-wrap font-sans leading-relaxed flex-1">
+            <div className="bg-[#0B1210] border border-[#1F3A30] rounded-2xl p-6 sm:p-7 flex-1 flex flex-col justify-center">
+              <pre className="text-sm text-emerald-50/90 whitespace-pre-wrap font-sans leading-relaxed">
                 {MARKETING_POST_AR}
               </pre>
             </div>

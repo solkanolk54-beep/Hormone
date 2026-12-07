@@ -11,6 +11,7 @@ import {
   Check,
   Loader2,
   AlertCircle,
+  MapPin,
 } from 'lucide-react';
 import {
   MEAL_VARIANTS,
@@ -19,6 +20,7 @@ import {
   RESTAURANT_WHATSAPP_LOCAL,
   DELIVERY_MODE_LABELS,
   PAYMENT_METHOD_LABELS,
+  SHOP_INTERIOR_PHOTO_SRC,
   calculateCheckoutBreakdown,
   validateQuickOrderForm,
   buildWhatsAppOrderMessage,
@@ -51,6 +53,7 @@ export const DeliveryAndPaymentBox: React.FC<DeliveryAndPaymentBoxProps> = ({
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
   const [confirmedOrder, setConfirmedOrder] = useState<QuickMealOrderRecord | null>(null);
   const [copiedMsg, setCopiedMsg] = useState<boolean>(false);
+  const [interiorImgFailed, setInteriorImgFailed] = useState<boolean>(false);
 
   const breakdown = calculateCheckoutBreakdown(mealCode, includeTShot, deliveryMode);
   const selectedMeal = MEAL_VARIANTS[mealCode];
@@ -448,8 +451,9 @@ export const DeliveryAndPaymentBox: React.FC<DeliveryAndPaymentBoxProps> = ({
               </div>
             </div>
 
-            {/* Right Summary & Instant Calculation Card */}
-            <div className="lg:col-span-5 bg-[#0D1915] border border-amber-500/40 rounded-2xl p-6 sm:p-8 space-y-6">
+            {/* Right Summary & Instant Calculation Card + Mila Shop Showcase */}
+            <div className="lg:col-span-5 space-y-6">
+              <div className="bg-[#0D1915] border border-amber-500/40 rounded-2xl p-6 sm:p-8 space-y-6">
               <div className="pb-4 border-b border-[#1F3A30]">
                 <div className="text-xs font-mono text-amber-400">ملخص الفاتورة الفوري</div>
                 <h3 className="font-display text-xl font-bold text-white mt-1">
@@ -534,6 +538,38 @@ export const DeliveryAndPaymentBox: React.FC<DeliveryAndPaymentBoxProps> = ({
                   {RESTAURANT_WHATSAPP_LOCAL}
                 </span>
               </p>
+              </div>
+
+              {/* Authentic Mila Restaurant Photo Card */}
+              <div className="bg-[#0D1915] border border-[#1F3A30] rounded-2xl overflow-hidden">
+                <div className="relative h-56 sm:h-64 w-full bg-[#132620]">
+                  {!interiorImgFailed ? (
+                    <img
+                      src={SHOP_INTERIOR_PHOTO_SRC}
+                      alt="صورة داخلية لمطعم Healthy Brunchy Sol+ في حي بن عزوز المكي الكمونية ميلة"
+                      onError={() => setInteriorImgFailed(true)}
+                      className="w-full h-full object-cover object-center"
+                    />
+                  ) : (
+                    <div className="w-full h-full flex items-center justify-center text-sm text-emerald-200 font-display">
+                      مطعم Healthy_Brunchy Sol+ — ميلة
+                    </div>
+                  )}
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#0B1210] via-[#0B1210]/20 to-transparent" />
+                  <div className="absolute bottom-3 inset-x-4 flex items-center justify-between gap-2">
+                    <span className="inline-flex items-center gap-1.5 text-xs font-bold text-white">
+                      <MapPin className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+                      <span>حي بن عزوز المكي "الكمونية"، ميلة</span>
+                    </span>
+                    <span className="px-2.5 py-0.5 rounded bg-[#0B1210]/85 border border-emerald-500/40 text-[11px] font-bold text-emerald-300 whitespace-nowrap">
+                      استلام مجاني
+                    </span>
+                  </div>
+                </div>
+                <div className="p-4 text-xs text-emerald-100/75 leading-relaxed">
+                  من داخل مطعم <span dir="ltr" className="font-semibold text-white">Healthy_Brunchy Sol+</span> — تحضير فوري عند الطلب واستلام مباشر مجاني من المحل أو توصيل سريع داخل أحياء ميلة.
+                </div>
+              </div>
             </div>
           </form>
         )}
