@@ -13,6 +13,8 @@ import {
   FAQ_ITEMS,
   MEAL_VARIANTS,
   PROBLEM_DISRUPTORS,
+  SHOP_LOGO_SRC,
+  SHOP_SLOGAN_EN,
   type MealCode,
   type QuickMealOrderRecord,
 } from './hormoneLogic';
@@ -49,15 +51,31 @@ export const HormoneLandingPage: React.FC<HormoneLandingPageProps> = ({
             {/* Hero Copy */}
             <div className="lg:col-span-6 flex flex-col justify-between space-y-8">
               <div className="space-y-5">
-                <div className="flex flex-wrap items-center gap-3 text-xs sm:text-sm text-amber-400 font-medium">
-                  <span dir="ltr" className="inline-block">Healthy_Brunchy Sol+</span>
-                  <span aria-hidden="true" className="text-emerald-700">·</span>
-                  <span>Elite Healthy Food</span>
-                  <span aria-hidden="true" className="text-emerald-700">·</span>
-                  <span className="inline-flex items-center gap-1 text-emerald-200/85">
-                    <MapPin className="w-3.5 h-3.5 text-amber-400" />
-                    ميلة (حي بن عزوز المكي "الكمونية")
-                  </span>
+                <div className="flex items-center gap-4">
+                  <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl overflow-hidden border border-emerald-500/40 bg-[#073B13] shadow-lg shrink-0">
+                    <img
+                      src={SHOP_LOGO_SRC}
+                      alt="شعار Healthy Brunchy Sol+"
+                      className="w-full h-full object-cover object-top scale-105"
+                    />
+                  </div>
+                  <div className="space-y-1">
+                    <div className="flex flex-wrap items-center gap-2.5 text-xs sm:text-sm text-amber-400 font-medium">
+                      <span dir="ltr" className="inline-block font-bold">Healthy_Brunchy Sol+</span>
+                      <span aria-hidden="true" className="text-emerald-700">·</span>
+                      <span>Elite Healthy Food</span>
+                    </div>
+                    <div className="flex flex-wrap items-center gap-2.5 text-xs text-emerald-200/85">
+                      <span className="inline-flex items-center gap-1">
+                        <MapPin className="w-3.5 h-3.5 text-amber-400" />
+                        ميلة (حي بن عزوز المكي "الكمونية")
+                      </span>
+                      <span aria-hidden="true" className="text-emerald-700">·</span>
+                      <span dir="ltr" className="font-mono text-[11px] text-lime-300">
+                        {SHOP_SLOGAN_EN}
+                      </span>
+                    </div>
+                  </div>
                 </div>
 
                 <h1 className="font-display text-3xl sm:text-5xl font-extrabold leading-[1.18] tracking-tight text-white text-balance">

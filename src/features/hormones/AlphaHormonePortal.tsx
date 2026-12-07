@@ -3,7 +3,7 @@ import { HormoneLandingPage } from './HormoneLandingPage';
 import { HormoneOptimizationTab } from './HormoneOptimizationTab';
 import { RestaurantOrdersConsole } from './RestaurantOrdersConsole';
 import { QuickOrderModal } from './QuickOrderModal';
-import type { MealCode, QuickMealOrderRecord } from './hormoneLogic';
+import { SHOP_LOGO_SRC, type MealCode, type QuickMealOrderRecord } from './hormoneLogic';
 import { testConnection } from '../../lib/firebase';
 
 export type PortalView = 'landing' | 'dashboard' | 'orders';
@@ -72,14 +72,23 @@ export const AlphaHormonePortal: React.FC = () => {
       {/* 3-Zone Top Bar Contract (single-row, <= 64px height) */}
       <header className="fixed top-0 inset-x-0 z-40 h-16 bg-[#0B1210]/95 backdrop-blur-md border-b border-[#1F3A30]">
         <div className="max-w-6xl mx-auto h-full px-2.5 sm:px-6 lg:px-8 flex items-center justify-between gap-2 sm:gap-8">
-          {/* Zone 1: Single text element Brand wordmark */}
+          {/* Zone 1: Brand mark + single text element wordmark */}
           <button
             type="button"
             onClick={() => switchView('landing')}
             dir="ltr"
-            className="font-display text-[11px] sm:text-lg font-extrabold tracking-tight text-white whitespace-nowrap shrink-0 hover:text-amber-400 transition-colors"
+            className="flex items-center gap-2 shrink-0 group text-left"
           >
-            Healthy_Brunchy Sol+
+            <span className="w-8 h-8 sm:w-9 sm:h-9 rounded-lg overflow-hidden border border-[#1F3A30] bg-[#073B13] shrink-0">
+              <img
+                src={SHOP_LOGO_SRC}
+                alt="شعار مطعم Healthy Brunchy Sol+"
+                className="w-full h-full object-cover object-top scale-105"
+              />
+            </span>
+            <span className="font-display text-[11px] sm:text-base font-extrabold tracking-tight text-white whitespace-nowrap group-hover:text-amber-400 transition-colors">
+              Healthy_Brunchy Sol+
+            </span>
           </button>
 
           {/* Zone 2: Clean single-line navigation links */}
@@ -184,8 +193,17 @@ export const AlphaHormonePortal: React.FC = () => {
       {/* Quiet Footer */}
       <footer className="bg-[#0D1915] border-t border-[#1F3A30] py-8">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-emerald-100/65">
-          <div>
-            <span dir="ltr" className="inline-block">Healthy_Brunchy Sol+</span> · خط Elite Healthy Food — ميلة، الجزائر (حي بن عزوز المكي "الكمونية")
+          <div className="flex items-center gap-3">
+            <span className="w-8 h-8 rounded-lg overflow-hidden border border-[#1F3A30] bg-[#073B13] shrink-0">
+              <img
+                src={SHOP_LOGO_SRC}
+                alt="شعار مطعم Healthy Brunchy Sol+"
+                className="w-full h-full object-cover object-top scale-105"
+              />
+            </span>
+            <div>
+              <span dir="ltr" className="inline-block">Healthy_Brunchy Sol+</span> · خط Elite Healthy Food — ميلة، الجزائر (حي بن عزوز المكي "الكمونية")
+            </div>
           </div>
           <div className="flex flex-wrap items-center gap-4">
             <button

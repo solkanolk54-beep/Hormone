@@ -3,7 +3,6 @@ import {
   ShieldCheck,
   RefreshCw,
   Loader2,
-  Lock,
   LogOut,
   MessageCircle,
   Phone,
@@ -18,6 +17,7 @@ import {
   ORDER_STATUS_LABELS,
   PAYMENT_METHOD_LABELS,
   buildWhatsAppOrderUrl,
+  SHOP_LOGO_SRC,
   type OrderStatus,
   type QuickMealOrderRecord,
 } from './hormoneLogic';
@@ -163,8 +163,12 @@ export const RestaurantOrdersConsole: React.FC<RestaurantOrdersConsoleProps> = (
         <div className="max-w-md mx-auto px-4">
           <div className="bg-[#0D1915] border border-[#1F3A30] rounded-2xl p-6 sm:p-8 space-y-6">
             <div className="flex items-center gap-3">
-              <div className="w-11 h-11 rounded-xl bg-[#132620] border border-[#1F3A30] flex items-center justify-center">
-                <Lock className="w-5 h-5 text-amber-400" />
+              <div className="w-12 h-12 rounded-xl overflow-hidden border border-[#1F3A30] bg-[#073B13] shrink-0">
+                <img
+                  src={SHOP_LOGO_SRC}
+                  alt="شعار مطعم Healthy Brunchy Sol+"
+                  className="w-full h-full object-cover object-top scale-105"
+                />
               </div>
               <div>
                 <h1 className="font-display text-xl font-bold text-white">
@@ -239,17 +243,26 @@ export const RestaurantOrdersConsole: React.FC<RestaurantOrdersConsoleProps> = (
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
         {/* Console Header */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-[#1F3A30]">
-          <div>
-            <div className="inline-flex items-center gap-2 text-xs font-mono text-amber-400">
-              <ChefHat className="w-4 h-4" />
-              <span>Restaurant Operations Console · Mila</span>
+          <div className="flex items-center gap-3.5">
+            <div className="w-12 h-12 rounded-xl overflow-hidden border border-[#1F3A30] bg-[#073B13] shrink-0">
+              <img
+                src={SHOP_LOGO_SRC}
+                alt="شعار مطعم Healthy Brunchy Sol+"
+                className="w-full h-full object-cover object-top scale-105"
+              />
             </div>
-            <h1 className="font-display text-2xl sm:text-3xl font-bold text-white mt-1">
-              لوحة تشغيل طلبات طبق الألفا
-            </h1>
-            <p className="text-xs text-emerald-100/70 mt-0.5">
-              إدارة التحضير الفوري مع تأكيد نوع البروتين والتغليف الصحي الخالي من البلاستيك الساخن
-            </p>
+            <div>
+              <div className="inline-flex items-center gap-2 text-xs font-mono text-amber-400">
+                <ChefHat className="w-4 h-4" />
+                <span>Restaurant Operations Console · Mila</span>
+              </div>
+              <h1 className="font-display text-2xl sm:text-3xl font-bold text-white mt-1">
+                لوحة تشغيل طلبات طبق الألفا
+              </h1>
+              <p className="text-xs text-emerald-100/70 mt-0.5">
+                إدارة التحضير الفوري مع تأكيد نوع البروتين والتغليف الصحي الخالي من البلاستيك الساخن
+              </p>
+            </div>
           </div>
 
           <div className="flex flex-wrap items-center gap-3">

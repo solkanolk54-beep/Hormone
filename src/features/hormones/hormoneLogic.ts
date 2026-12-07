@@ -66,6 +66,8 @@ export interface MealVariant {
 
 export const T_SHOT_PRICE_DZD = 200;
 export const DELIVERY_FEE_MILA_DZD = 200;
+export const SHOP_LOGO_SRC = '/assets/aistudio/IMG_20261115_211053_ae490a6d.png';
+export const SHOP_SLOGAN_EN = 'Eat Healthy .. Live Stronger';
 
 export const ALPHA_MACROS = {
   calories: 620,

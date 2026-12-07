@@ -21,6 +21,7 @@ import {
   validateQuickOrderForm,
   buildWhatsAppOrderMessage,
   buildWhatsAppOrderUrl,
+  SHOP_LOGO_SRC,
   type MealCode,
   type DeliveryMode,
   type PaymentMethod,
@@ -166,13 +167,22 @@ export const QuickOrderModal: React.FC<QuickOrderModalProps> = ({
     >
       <div className="relative w-full max-w-lg bg-[#0D1915] border border-[#1F3A30] rounded-2xl p-6 sm:p-8 shadow-2xl my-auto">
         <div className="flex items-start justify-between gap-4 pb-5 border-b border-[#1F3A30]">
-          <div>
-            <h2 id="quick-order-title" className="font-display text-xl sm:text-2xl font-bold text-[#F3F7F5]">
-              حجز وطلب طبق الألفا السريع
-            </h2>
-            <p className="mt-1 text-xs sm:text-sm text-emerald-100/70">
-              <span dir="ltr" className="inline-block">Healthy_Brunchy Sol+</span> · ميلة (حي بن عزوز المكي "الكمونية")
-            </p>
+          <div className="flex items-center gap-3">
+            <span className="w-11 h-11 rounded-xl overflow-hidden border border-[#1F3A30] bg-[#073B13] shrink-0">
+              <img
+                src={SHOP_LOGO_SRC}
+                alt="شعار مطعم Healthy Brunchy Sol+"
+                className="w-full h-full object-cover object-top scale-105"
+              />
+            </span>
+            <div>
+              <h2 id="quick-order-title" className="font-display text-xl sm:text-2xl font-bold text-[#F3F7F5]">
+                حجز وطلب طبق الألفا السريع
+              </h2>
+              <p className="mt-1 text-xs sm:text-sm text-emerald-100/70">
+                <span dir="ltr" className="inline-block">Healthy_Brunchy Sol+</span> · ميلة (حي بن عزوز المكي "الكمونية")
+              </p>
+            </div>
           </div>
           <button
             type="button"

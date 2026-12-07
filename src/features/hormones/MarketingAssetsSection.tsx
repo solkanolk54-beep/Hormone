@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Copy, Check, ShieldCheck } from 'lucide-react';
-import { ALPHA_MACROS, MARKETING_POST_AR } from './hormoneLogic';
+import { ALPHA_MACROS, MARKETING_POST_AR, SHOP_LOGO_SRC } from './hormoneLogic';
 
 export const MarketingAssetsSection: React.FC = () => {
   const [copied, setCopied] = useState(false);
@@ -59,12 +59,21 @@ export const MarketingAssetsSection: React.FC = () => {
               {/* Measured scrim overlay for WCAG AA text legibility */}
               <div className="absolute inset-0 bg-gradient-to-t from-[#0B1210] via-[#0B1210]/35 to-[#0B1210]/70 flex flex-col justify-between p-5">
                 <div className="flex items-start justify-between gap-2">
-                  <div>
-                    <div dir="ltr" className="font-display text-sm font-bold text-amber-400">
-                      Healthy_Brunchy Sol+
-                    </div>
-                    <div className="text-xs text-emerald-100/80">
-                      ميلة · حي بن عزوز المكي "الكمونية"
+                  <div className="flex items-center gap-2.5">
+                    <span className="w-11 h-11 rounded-xl overflow-hidden border border-emerald-400/50 bg-[#073B13] shadow-md shrink-0">
+                      <img
+                        src={SHOP_LOGO_SRC}
+                        alt="شعار مطعم Healthy Brunchy Sol+"
+                        className="w-full h-full object-cover object-top scale-105"
+                      />
+                    </span>
+                    <div>
+                      <div dir="ltr" className="font-display text-sm font-bold text-amber-400">
+                        Healthy_Brunchy Sol+
+                      </div>
+                      <div className="text-xs text-emerald-100/80">
+                        ميلة · حي بن عزوز المكي "الكمونية"
+                      </div>
                     </div>
                   </div>
                   <div
